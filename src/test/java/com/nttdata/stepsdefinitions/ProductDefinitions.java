@@ -10,7 +10,7 @@ import io.cucumber.java.en.Then;
 public class ProductDefinitions {
     private ProductSteps productSteps;
     private static final String URL = "https://qalab.bensg.com/store";
-
+    private int quantityAdded; // Variable para almacenar la cantidad agregada
     public ProductDefinitions(){
         this.productSteps = new ProductSteps();
     }
@@ -35,7 +35,8 @@ public class ProductDefinitions {
 
     @When("agrego {int} unidades del primer producto al carrito")
     public void agregoUnidadesDelPrimerProductoAlCarrito(int quantity) {
-        productSteps.addProductToCart(quantity);
+        this.quantityAdded = quantity;
+        productSteps.addProductToCart(this.quantityAdded);
         DriverManager.screenShot();
     }
 
@@ -47,7 +48,7 @@ public class ProductDefinitions {
 
     @Then("valido en el popup que el monto total sea calculado correctamente")
     public void validoEnElPopupQueElMontoTotalSeaCalculadoCorrectamente() {
-        productSteps.validatePopupTotalAmount(2); // Cantidad de unidades agregadas
+        productSteps.validatePopupTotalAmount(this.quantityAdded); // Cantidad de unidades agregadas
         DriverManager.screenShot();
     }
 
