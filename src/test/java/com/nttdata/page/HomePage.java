@@ -5,6 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
@@ -13,8 +14,10 @@ public class HomePage {
     private WebDriver driver;
     private WebDriverWait wait;
 
-    private By categoryLink = By.xpath("//ul[contains(@class, 'category-top-menu')]/li/a");
-    private By subCategoryLink = By.cssSelector("li.category-sub-menu a");
+    // Selector para categorías principales
+    private By categoryLink = By.cssSelector("ul.top-menu > li.category > a.dropdown-item");
+    // Selector para subcategorías (menú desplegado)
+    private By subCategoryLink = By.cssSelector("ul.category-sub-menu > li > a");
     private By product = By.cssSelector("div.products article a");
 
     private By quantityInput = By.id("quantity_wanted");
@@ -29,20 +32,23 @@ public class HomePage {
     }
 
     public void navigateToCategoryAndSubCategory(String category, String subCategory) {
-        // Encontrar la categoría principal y hacer hover (se puede mejorar con Actions)
+        // Encontrar la categoría principal y hacer hover y clic
         List<WebElement> categories = driver.findElements(categoryLink);
+        Actions actions = new Actions(driver);
         for (WebElement cat : categories) {
-            if (cat.getText().equalsIgnoreCase(category)) {
-                // Para simplificar, hacemos clic directo. Se puede usar Actions
+            if (cat.getText().trim().equalsIgnoreCase(category)) {
+                actions.moveToElement(cat).perform();
                 cat.click();
                 break;
             }
         }
-
-        // Encontrar la subcategoría
+        // Esperar a que el menú de subcategorías esté visible
+        WebDriverWait subMenuWait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        subMenuWait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("ul.category-sub-menu")));
+        // Encontrar la subcategoría y hacer clic
         List<WebElement> subCategories = driver.findElements(subCategoryLink);
         for (WebElement subCat : subCategories) {
-            if (subCat.getText().equalsIgnoreCase(subCategory)) {
+            if (subCat.getText().trim().equalsIgnoreCase(subCategory)) {
                 subCat.click();
                 break;
             }
